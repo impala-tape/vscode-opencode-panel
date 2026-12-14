@@ -134,7 +134,7 @@
             "Open the OpenCode UI in the side bar view."
           ],
           "default": "editor",
-          "description": "Where the main Open Panel command shows the OpenCode UI."
+          "description": "Where the panel opens on startup (see opencodePanel.openOnStartup). The `Open Panel` and `Open in Side Bar` commands always open their own location."
         },
         "opencodePanel.editorViewColumn": {
           "type": "string",

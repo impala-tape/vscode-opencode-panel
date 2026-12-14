@@ -86,7 +86,7 @@ Default keybinding: none — bind whatever you like to `opencodePanel.open`.
 | --- | --- | --- |
 | `opencodePanel.executable` | `opencode` | CLI name on PATH or absolute path |
 | `opencodePanel.serverMode` | `auto` | `auto`: shared background service if it is already running, otherwise a private `opencode serve` for this window. `service`: always the shared service (started with `opencode service start` if needed). `dedicated`: always a private server rooted at the workspace folder, stopped when VS Code exits |
-| `opencodePanel.defaultLocation` | `editor` | Where the side bar command… and startup open happen: `editor` tab or `sidebar` view |
+| `opencodePanel.defaultLocation` | `editor` | Where the panel opens on startup (`opencodePanel.openOnStartup`): `editor` tab or `sidebar` view |
 | `opencodePanel.editorViewColumn` | `beside` | Column for the editor tab: `beside` or `active` |
 | `opencodePanel.openLastSession` | `true` | Open the newest session of the workspace folder; when `false`, open the web UI home |
 | `opencodePanel.dedicatedPort` | `0` | Port for the dedicated server (`0` = random free port) |
