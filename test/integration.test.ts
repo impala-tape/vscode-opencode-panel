@@ -21,12 +21,14 @@ import { NodeRunner } from "../src/runner";
 import { ServerManager } from "../src/server";
 import { originOf, serverKey, sessionUrl } from "../src/urls";
 
+/** Resolves a usable OpenCode v2 CLI; undefined when missing or a v1 binary. */
 function opencodeBinary(): string | undefined {
   for (const candidate of [process.env.OPENCODE_BIN, "opencode"]) {
     if (!candidate) continue;
     try {
-      execFileSync(candidate, ["--version"], { stdio: "ignore", timeout: 10000 });
-      return candidate;
+      const version = execFileSync(candidate, ["--version"], { timeout: 10000 }).toString();
+      // v1 CLIs have a different `serve` contract; the panel targets v2
+      if (/v?2\./.test(version)) return candidate;
     } catch {
       /* not usable */
     }
@@ -38,7 +40,7 @@ const binary = opencodeBinary();
 
 test(
   "dedicated server + API + deep link round trip",
-  { skip: binary ? false : "opencode CLI not available", timeout: 60000 },
+  { skip: binary ? false : "opencode v2 CLI not available", timeout: 60000 },
   async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oc-panel-it-"));
     fs.writeFileSync(path.join(dir, "hello.txt"), "hi\n");

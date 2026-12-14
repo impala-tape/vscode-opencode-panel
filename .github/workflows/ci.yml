@@ -17,10 +17,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check-types
-      - name: Install OpenCode CLI
+      - name: Install OpenCode CLI (v2)
         run: |
-          curl -fsSL https://opencode.ai/install | bash
+          curl -fsSL -o /tmp/opencode.tar.gz https://github.com/sst/opencode/releases/latest/download/opencode-linux-x64.tar.gz
+          mkdir -p /tmp/opencode-cli "$HOME/.local/bin"
+          tar -xzf /tmp/opencode.tar.gz -C /tmp/opencode-cli
+          install -m755 "$(find /tmp/opencode-cli -type f -name opencode | head -1)" "$HOME/.local/bin/opencode"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/opencode" --version
       - name: Unit + integration tests
         run: npm test
 
