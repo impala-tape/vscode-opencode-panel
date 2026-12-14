@@ -61,4 +61,13 @@ export class OpencodeApi {
     if (!body.data) throw new Error("OpenCode API POST /api/session returned no session");
     return body.data;
   }
+
+  /** Deletes a session (used to keep tests from leaking into the session store). */
+  async deleteSession(id: string): Promise<void> {
+    const res = await this.fetchImpl(this.url(`/api/session/${encodeURIComponent(id)}`), {
+      method: "DELETE",
+      headers: this.headers(),
+    });
+    if (!res.ok && res.status !== 404) throw new Error(`OpenCode API DELETE /api/session failed: ${res.status}`);
+  }
 }

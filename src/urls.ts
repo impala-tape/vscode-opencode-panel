@@ -3,10 +3,15 @@
  * its web UI. Everything here is deterministic and unit-tested.
  */
 
-/** Strips a trailing slash (keeps "/" as is) so directory comparisons match. */
+/** Strips trailing separators (keeps "/" as is) so directory comparisons match. */
 export function normalizeDirectory(dir: string): string {
-  if (dir.length > 1 && dir.endsWith("/")) return dir.replace(/\/+$/, "") || "/";
+  if (dir.length > 1 && /[/\\]+$/.test(dir)) return dir.replace(/[/\\]+$/, "") || "/";
   return dir;
+}
+
+/** Last path segment, tolerant to both POSIX and Windows separators. */
+export function baseName(dir: string): string {
+  return dir.split(/[/\\]/).filter(Boolean).pop() ?? dir;
 }
 
 /** Normalizes a server base url: no trailing slash. */

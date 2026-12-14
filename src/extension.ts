@@ -16,7 +16,7 @@ import { webviewHtml } from "./html";
 import { pickSession } from "./parsers";
 import { NodeRunner } from "./runner";
 import { ServerManager, type ServerInfo, type ServerMode } from "./server";
-import { homeUrl, originOf, sessionUrl } from "./urls";
+import { baseName, homeUrl, originOf, sessionUrl } from "./urls";
 
 const PANEL_TYPE = "opencodePanel";
 const VIEW_ID = "opencodePanelView";
@@ -101,7 +101,7 @@ class Controller {
       }
       if (session) {
         iframeSrc = sessionUrl(origin, session.id, server.password);
-        label = session.title?.trim() || dir.split("/").pop() || "OpenCode";
+        label = session.title?.trim() || baseName(dir) || "OpenCode";
       } else {
         iframeSrc = homeUrl(origin, server.password);
         label = "OpenCode";
@@ -109,7 +109,7 @@ class Controller {
     }
 
     this.lastTarget = { iframeSrc, label, server };
-    this.status.text = `$(comment-discussion) OpenCode: ${dir.split("/").pop() || dir}`;
+    this.status.text = `$(comment-discussion) OpenCode: ${baseName(dir) || dir}`;
     this.status.tooltip = `${server.kind === "service" ? "shared service" : "dedicated server"} at ${server.url}\n${dir}`;
     return this.lastTarget;
   }

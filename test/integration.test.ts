@@ -44,6 +44,7 @@ test(
   async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oc-panel-it-"));
     fs.writeFileSync(path.join(dir, "hello.txt"), "hi\n");
+    let createdSessionId: string | undefined;
 
     const manager = new ServerManager({
       runner: new NodeRunner(),
@@ -54,19 +55,23 @@ test(
       dedicatedTimeoutMs: 30000,
     });
 
+    let server: Awaited<ReturnType<ServerManager["ensure"]>> | undefined;
+    let api: OpencodeApi | undefined;
+
     try {
-      const server = await manager.ensure({ workspaceDir: dir, mode: "dedicated", executable: binary!, dedicatedPort: 0 });
+      server = await manager.ensure({ workspaceDir: dir, mode: "dedicated", executable: binary!, dedicatedPort: 0 });
       assert.match(server.url, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
       assert.equal(server.kind, "dedicated");
       assert.ok(server.password.length > 8);
 
-      const api = new OpencodeApi(server.url, server.password);
+      api = new OpencodeApi(server.url, server.password);
       assert.equal(await api.healthy(), true);
 
       // no session for this fresh dir yet
       assert.equal(pickSession(await api.listSessions(), dir), undefined);
 
       const session = await api.createSession(dir);
+      createdSessionId = session.id;
       assert.equal(session.location?.directory, dir);
 
       // and now the picker finds it
@@ -93,6 +98,10 @@ test(
       assert.ok(webview.includes(iframeSrc));
       assert.ok(webview.includes(`frame-src ${originOf(server.url)};`));
     } finally {
+      // the session store is global: remove what the test created
+      if (api && createdSessionId) {
+        await api.deleteSession(createdSessionId).catch(() => {});
+      }
       manager.dispose();
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { authToken, homeUrl, normalizeDirectory, normalizeServerUrl, originOf, serverKey, sessionUrl, withAuthToken } from "../src/urls";
+import { authToken, baseName, homeUrl, normalizeDirectory, normalizeServerUrl, originOf, serverKey, sessionUrl, withAuthToken } from "../src/urls";
 
 test("serverKey is unpadded base64url of the server origin", () => {
   // value observed from the real web UI route /server/<key>/session/<id>
@@ -43,6 +43,15 @@ test("normalize helpers", () => {
   assert.equal(normalizeDirectory("/a/b/"), "/a/b");
   assert.equal(normalizeDirectory("/"), "/");
   assert.equal(normalizeDirectory("/a//"), "/a");
+  assert.equal(normalizeDirectory("C:\\ws\\"), "C:\\ws");
   assert.equal(normalizeServerUrl("http://x:1//"), "http://x:1");
   assert.equal(originOf("http://127.0.0.1:41999/server/abc/session/x?y=1"), "http://127.0.0.1:41999");
+});
+
+test("baseName tolerates POSIX and Windows separators", () => {
+  assert.equal(baseName("/home/u/proj"), "proj");
+  assert.equal(baseName("/home/u/proj/"), "proj");
+  assert.equal(baseName("C:\\Users\\u\\proj"), "proj");
+  assert.equal(baseName("C:\\Users\\u\\proj\\"), "proj");
+  assert.equal(baseName("/"), "/");
 });
