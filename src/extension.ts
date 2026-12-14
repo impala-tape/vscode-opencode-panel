@@ -129,7 +129,9 @@ class Controller {
         return;
       }
       this.panel = vscode.window.createWebviewPanel(PANEL_TYPE, `OpenCode: ${target.label}`, column, {
-        enableScripts: false,
+        // scripts must be enabled for the iframed OpenCode app to run; the parent
+        // document itself stays script-free and locked down by its CSP
+        enableScripts: true,
         retainContextWhenHidden: true,
         localResourceRoots: [],
       });
@@ -139,6 +141,8 @@ class Controller {
       });
       // make sure the fresh panel actually takes focus (startup race with Welcome tab)
       this.panel.reveal(column, false);
+      const panel = this.panel;
+      setTimeout(() => panel.reveal(column, false), 500);
     } catch (err) {
       void vscode.window.showErrorMessage(`OpenCode Panel: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -151,6 +155,7 @@ class Controller {
 
   async renderSidebar(view: vscode.WebviewView): Promise<void> {
     this.sidebarView = view;
+    view.webview.options = { enableScripts: true, localResourceRoots: [] };
     try {
       const target = await this.resolveTarget(false);
       this.lastHome = false;

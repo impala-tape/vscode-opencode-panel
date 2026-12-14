@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Fix: enable scripts in the webview so the iframed OpenCode app can actually run
+  (with `enableScripts: false` the app showed its noscript fallback). The webview's
+  own document remains script-free.
+- Fix: re-reveal the panel shortly after auto-open so it wins the focus race with
+  the Welcome tab on startup.
+
 ## 0.1.0
 
 First release.

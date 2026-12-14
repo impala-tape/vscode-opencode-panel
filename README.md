@@ -39,8 +39,9 @@ panel updates with it, on the same day.
 - **Two placements.** Editor tab (a real window next to your code, drag it to a
   second monitor) or the side bar view. The side bar view can be dragged into
   the secondary side bar / auxiliary bar like any other VS Code view.
-- **Zero UI of its own.** One iframe, locked down by CSP. No scripts run in the
-  webview document at all.
+- **Zero UI of its own.** One iframe, locked down by CSP. The webview's own
+  document contains no scripts at all; only the first-party OpenCode app inside
+  the iframe runs code — its own, under its own CSP.
 
 ## Requirements
 

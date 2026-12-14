@@ -2,7 +2,7 @@
   "name": "opencode-panel",
   "displayName": "OpenCode Panel",
   "description": "The official OpenCode web app embedded in a VS Code panel. Opens straight in your workspace folder, reuses your sessions, config, providers and MCP servers. No reinvented UI.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "impala-tape",
   "license": "MIT",
   "engines": {
