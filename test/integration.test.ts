@@ -14,12 +14,15 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import { OpencodeApi } from "../src/api";
 import { webviewHtml } from "../src/html";
 import { pickSession } from "../src/parsers";
 import { NodeRunner } from "../src/runner";
 import { ServerManager } from "../src/server";
 import { originOf, serverKey, sessionUrl } from "../src/urls";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 /** Resolves a usable OpenCode v2 CLI; undefined when missing or a v1 binary. */
 function opencodeBinary(): string | undefined {
@@ -44,6 +47,26 @@ test(
   async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oc-panel-it-"));
     fs.writeFileSync(path.join(dir, "hello.txt"), "hi\n");
+    // project-scoped MCP server (v2 layout: mcp.servers.*) to prove the panel's
+    // server picks up local MCP config exactly like the TUI/desktop app does
+    fs.writeFileSync(
+      path.join(dir, "opencode.json"),
+      JSON.stringify(
+        {
+          mcp: {
+            servers: {
+              it_echo: {
+                type: "local",
+                command: ["python3", path.join(here, "fixtures", "mcp_echo_server.py")],
+                enabled: true,
+              },
+            },
+          },
+        },
+        null,
+        2,
+      ),
+    );
     let createdSessionId: string | undefined;
 
     const manager = new ServerManager({
@@ -77,6 +100,16 @@ test(
       // and now the picker finds it
       const sessions = await api.listSessions();
       assert.equal(pickSession(sessions, dir)?.id, session.id);
+
+      // MCP servers from the project config connect lazily once a session exists:
+      // this is the same server-side lifecycle the panel relies on
+      let mcp: { name: string; status: { status: string } }[] = [];
+      for (let i = 0; i < 30; i++) {
+        mcp = await api.mcpStatus();
+        if (mcp.some((m) => m.name === "it_echo" && m.status.status === "connected")) break;
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      assert.equal(mcp.find((m) => m.name === "it_echo")?.status.status, "connected");
 
       // wrong credentials are rejected
       const bad = new OpencodeApi(server.url, "wrong-password");

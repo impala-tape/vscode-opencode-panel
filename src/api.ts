@@ -62,6 +62,14 @@ export class OpencodeApi {
     return body.data;
   }
 
+  /** MCP server statuses for the server's default directory (populated per session). */
+  async mcpStatus(): Promise<{ name: string; status: { status: string } }[]> {
+    const res = await this.fetchImpl(this.url("/api/mcp"), { headers: this.headers() });
+    if (!res.ok) throw new Error(`OpenCode API /api/mcp failed: ${res.status}`);
+    const body = (await res.json()) as { data?: { name: string; status: { status: string } }[] };
+    return body.data ?? [];
+  }
+
   /** Deletes a session (used to keep tests from leaking into the session store). */
   async deleteSession(id: string): Promise<void> {
     const res = await this.fetchImpl(this.url(`/api/session/${encodeURIComponent(id)}`), {

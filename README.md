@@ -126,6 +126,37 @@ Because sessions, config and MCP servers live server-side, “being friends with
 your MCP setup” is not a feature of this extension — it is simply OpenCode
 doing what it always does.
 
+## MCP servers
+
+MCP is not something the extension handles: servers are declared in OpenCode's
+config and connected by the OpenCode server itself, per directory, the moment a
+session in that directory becomes active — identically for the TUI, the desktop
+app and this panel.
+
+Two v2 gotchas worth knowing:
+
+- Servers live under `mcp.servers.<name>` in `opencode.json(c)`. The old
+  top-level `mcp.<name>` layout is deprecated and silently ignored:
+
+  ```json
+  {
+    "mcp": {
+      "servers": {
+        "my_server": { "type": "local", "command": ["my-mcp"], "enabled": true }
+      }
+    }
+  }
+  ```
+
+- Connection is lazy: a server shows up as `connected` only once some session
+  uses that directory. The panel always opens (or creates) a session for the
+  workspace folder, so your MCP tools are live in the panel from the first
+  message. Verify with `opencode mcp list` inside the project folder.
+
+The integration test ships a tiny stdio MCP server
+(`test/fixtures/mcp_echo_server.py`) and asserts it reaches `connected` through
+the exact chain the panel uses.
+
 ## Security notes
 
 - The panel talks to `127.0.0.1` only; the server password never leaves the
