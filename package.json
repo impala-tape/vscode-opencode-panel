@@ -1,0 +1,185 @@
+{
+  "name": "opencode-panel",
+  "displayName": "OpenCode Panel",
+  "description": "The official OpenCode web app embedded in a VS Code panel. Opens straight in your workspace folder, reuses your sessions, config, providers and MCP servers. No reinvented UI.",
+  "version": "0.1.0",
+  "publisher": "impala-tape",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "opencode",
+    "agent",
+    "ai",
+    "chat",
+    "panel",
+    "llm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/impala-tape/vscode-opencode-panel"
+  },
+  "galleryBanner": {
+    "color": "#000000",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "opencodePanel.open",
+        "title": "OpenCode: Open Panel",
+        "category": "OpenCode",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "opencodePanel.openSidebar",
+        "title": "OpenCode: Open in Side Bar",
+        "category": "OpenCode",
+        "icon": "$(layout-sidebar-left)"
+      },
+      {
+        "command": "opencodePanel.openHome",
+        "title": "OpenCode: Open Project Home",
+        "category": "OpenCode",
+        "icon": "$(home)"
+      },
+      {
+        "command": "opencodePanel.refresh",
+        "title": "OpenCode: Refresh Panel",
+        "category": "OpenCode",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "opencodePanel.restartServer",
+        "title": "OpenCode: Restart Server",
+        "category": "OpenCode",
+        "icon": "$(debug-restart)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "opencodePanel.open",
+          "group": "navigation@90"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "opencodePanel.refresh",
+          "when": "view == opencodePanelView",
+          "group": "navigation"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "opencodePanelContainer",
+          "title": "OpenCode",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "opencodePanelContainer": [
+        {
+          "id": "opencodePanelView",
+          "name": "OpenCode",
+          "type": "webview",
+          "visibility": "collapsed",
+          "contextualTitle": "OpenCode"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OpenCode Panel",
+      "properties": {
+        "opencodePanel.executable": {
+          "type": "string",
+          "default": "opencode",
+          "description": "OpenCode CLI executable. Either a name on PATH or an absolute path."
+        },
+        "opencodePanel.serverMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "service",
+            "dedicated"
+          ],
+          "enumDescriptions": [
+            "Use the shared background service when it is already running, otherwise start a private server for this window.",
+            "Always use the shared background service (the one the desktop app and TUI use). Starts it with `opencode service start` if needed.",
+            "Always start a private `opencode serve` process rooted at the workspace folder. It stops when VS Code closes."
+          ],
+          "default": "auto",
+          "description": "Which OpenCode server the panel connects to."
+        },
+        "opencodePanel.defaultLocation": {
+          "type": "string",
+          "enum": [
+            "editor",
+            "sidebar"
+          ],
+          "enumDescriptions": [
+            "Open the OpenCode UI in an editor tab.",
+            "Open the OpenCode UI in the side bar view."
+          ],
+          "default": "editor",
+          "description": "Where the main Open Panel command shows the OpenCode UI."
+        },
+        "opencodePanel.editorViewColumn": {
+          "type": "string",
+          "enum": [
+            "beside",
+            "active"
+          ],
+          "default": "beside",
+          "description": "Editor column used when opening the panel as a tab."
+        },
+        "opencodePanel.openLastSession": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the most recent session of the workspace folder. When disabled, the panel opens the OpenCode home screen instead."
+        },
+        "opencodePanel.dedicatedPort": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Port for the dedicated server (serverMode: dedicated). 0 picks a free port."
+        },
+        "opencodePanel.openOnStartup": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the panel automatically when a folder is opened."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production && vsce package",
+    "check-types": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:unit": "node --import tsx --test test/urls.test.ts test/parsers.test.ts test/html.test.ts test/server-manager.test.ts",
+    "vscode:prepublish": "node esbuild.js --production"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.96.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
